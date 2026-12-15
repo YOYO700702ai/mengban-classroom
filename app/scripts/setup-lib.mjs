@@ -148,7 +148,14 @@ export function secretsJson(env) {
   });
 }
 
-/** 確認資料庫建置檔貼過沒："ok" | "not-built" | "unreachable" | "bad-key" */
+/** 上架工具（wrangler、vite）需要 Node.js 22.12 以上 */
+export function nodeVersionOk(version) {
+  const [major, minor] = String(version).replace(/^v/, "").split(".").map(Number);
+  return major > 22 || (major === 22 && minor >= 12);
+}
+
+/** 確認資料庫建置檔貼過沒、網站打不打得開資料表：
+ *  "ok" | "not-built" | "unreachable" | "bad-key" | "no-grants" */
 export async function checkDatabase(url, publicKey, fetchImpl = fetch) {
   const base = url.trim().replace(/\/$/, "");
   const key = publicKey.trim();
@@ -168,12 +175,28 @@ export async function checkDatabase(url, publicKey, fetchImpl = fetch) {
   const body = await res.text().catch(() => "");
   if (res.status === 401 || res.status === 403) return "bad-key";
   if (res.status === 404 || body.includes("PGRST202")) return "not-built";
-  if (res.ok) {
-    try {
-      return JSON.parse(body) === "v1" ? "ok" : "not-built";
-    } catch {
-      return body.trim() === "v1" ? "ok" : "not-built";
-    }
+  if (!res.ok) return "unreachable";
+  let version;
+  try {
+    version = JSON.parse(body);
+  } catch {
+    version = body.trim();
   }
+  if (version !== "v1") return "not-built";
+
+  // 新的 Supabase 專案預設不開放資料表；探一張老師端會讀的表，權限沒開會回 42501
+  let probe;
+  try {
+    probe = await fetchImpl(`${base}/rest/v1/classes?select=id&limit=1`, {
+      method: "GET",
+      headers,
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    return "unreachable";
+  }
+  const probeBody = await probe.text().catch(() => "");
+  if (probe.ok) return "ok";
+  if (probe.status === 401 || probe.status === 403 || probeBody.includes("42501")) return "no-grants";
   return "unreachable";
 }

@@ -16,7 +16,8 @@
   Cloudflare 免費版每次請求只有 **10 毫秒運算時間**：不要把重的運算或大量資料處理放進 Worker，能在資料庫函式或畫面做的就不要放伺服器。
 - **資料庫**：Supabase（PostgreSQL）。
   - 老師用 Supabase 帳號登入。老師的資料表都開了權限保護（row level security），只讓老師讀寫自己班的資料（`teacher_id = auth.uid()`）。
-  - 學生**不是** Supabase 帳號，用「姓名＋座號＋PIN」登入。學生的每個動作都呼叫資料庫裡 `student_` 開頭的函式（例：`student_pull_gacha`），函式第一件事用 `_auth_student(p_name, p_seat, p_pin)` 驗證身分，驗不過就 `raise exception 'INVALID_LOGIN'`。
+  - 學生**不是** Supabase 帳號，用「班級代碼（8 碼）＋座號＋PIN」登入（`student_start_session`），換到一張有時效的通行證。之後學生的每個動作都呼叫資料庫裡 `student_` 開頭的函式（例：`student_pull_gacha`），畫面送出姓名、座號和這張通行證，函式第一件事用 `_auth_student(p_name, p_seat, p_pin)` 驗證身分（這裡的 `p_pin` 其實是通行證，不是學生的 PIN），驗不過就 `raise exception 'INVALID_LOGIN'`。
+  - 新的 Supabase 專案不會自動開放資料表；`database/建置資料庫.sql` 最前面那段已經把「之後建立的資料表」預設開放給網站，所以每張新表都靠 row level security 把關。
 
 ## 程式地圖
 
@@ -43,7 +44,7 @@
 1. **先講清楚再動手**：老師的要求有不清楚的地方（名字、數字、規則、放在哪裡），先問；大一點的功能，先用幾句話寫下規則請老師確認。
 2. **價錢、數量這類規則，畫面和資料庫各有一份**：畫面在 `economy.ts` 或該頁面，真正扣幣、發幣在資料庫函式裡（到建置檔搜尋 `student_`、`teacher_` 開頭的函式）。只改畫面的話，學生看到的數字會跟實際扣的不一樣，兩邊要一起改。
 3. **學生端一律走資料庫函式**：學生要讀寫的新資料，寫成 `student_` 開頭的函式，照現有的寫法：`security definer set search_path = public`，第一步 `_auth_student` 驗證，只碰這個學生自己的資料，最後 `grant execute on function … to anon, authenticated`。**不要**把資料表直接開給 `anon` 讀寫。
-4. **新資料表一定要開權限保護**：`alter table … enable row level security`，並寫好誰能讀寫（老師端照現有的 `teacher_id = auth.uid()` 寫法）。
+4. **新資料表一定要開權限保護**：新表會自動開放給網站（見「這套程式怎麼運作」），所以同一個 SQL 檔裡一定要 `alter table … enable row level security`，並寫好誰能讀寫（老師端照現有的 `teacher_id = auth.uid()` 寫法）。只給資料庫函式用、不該讓網站直接讀的表，照建置檔裡 `student_sessions` 的寫法 `revoke all … from public, anon, authenticated`。
 5. **不要刪學生的資料**：不要 `drop table`、`drop column`、`delete`、`truncate` 有學生資料的表，除非老師明確同意，而且你已經用白話說明哪些資料會不見。
 6. **沿用現有的元件、樣式和畫風**：新畫面參考旁邊現有的頁面寫；新圖照 `docs/畫圖指令.md`。要另外安裝新套件前，先跟老師說明為什麼需要。
 7. **新功能要能在本機預覽**：在 `app/src/pages/dev/workflowFixture.ts` 加對應的假資料，讓老師在預覽頁看得到。
@@ -51,7 +52,7 @@
 
 ## 改完的固定流程（每次都照做）
 
-1. 執行 `npm run dev`（在 `app` 資料夾），打開本機假資料預覽給老師看（不連資料庫、不會動到學生資料；只有在自己電腦的 `localhost` 才有效）：
+1. 執行 `npm run dev`（在 `app` 資料夾），打開本機假資料預覽給老師看（不連資料庫、不會動到學生資料；只有在自己電腦的 `localhost` 才有效）。**一定要用下面帶 `?fixture=` 的網址**，畫面上會出現「隔離驗收模式」；沒帶的 `localhost` 網址會連到老師真正的資料庫。
    - 老師端：`http://localhost:5173/teacher/today?fixture=workflow`
    - 學生端：`http://localhost:5173/student/home?fixture=student`
    - 圖鑑：`http://localhost:5173/dev/collection-preview`（預覽預設只收集一部分；按上方最右邊的「全部收集」按鈕，例如「51／51」，再到那一冊按「下一頁」翻到最後，才看得到新加的萌伴）
@@ -71,7 +72,7 @@
 1. **圖**：照 `docs/畫圖指令.md` 第 8 節。主圖放 `app/public/assets/pets/test_cat.png`（1254×1254 透明 PNG），再執行 `npm run make-thumb -- public/assets/pets/test_cat.png` 自動做出縮圖 `app/public/assets/pets/thumbs/test_cat.webp`。
 2. **圖片對照**：`app/src/lib/assets.ts` 的 `pets.art` 加一行 `測試貓: a("pets/test_cat.png"),`。
 3. **能力值**：照 `docs/寵物能力值配置規則.md` 隨機配一次（銀蛋三項加總 12），寫進 `app/src/lib/catalog.ts` 的 `petStats`，也把它加進那份規則第四節的表。顯示名稱跟資料庫名稱不同時，在 `petDisplayNames` 登記。
-   能力值只顯示在學生的「寵物包包」，本機假資料的學生沒有萌伴，所以本機看不到；`npm run test:collection` 會檢查每隻都有能力值，上架後用測試學生抽到再確認畫面。
+   能力值目前畫面上沒有顯示，只登記在 `catalog.ts`；`npm run test:collection` 會檢查每隻都有登記，三項加總請自己再核對一次。
 4. **圖鑑**：`app/src/lib/collections.ts` 選一冊，在 `pets` 加 `{ name: "測試貓", rarity: "n" }`（`name` 用資料庫裡的名稱，`rarity` 要跟轉蛋池一致）。
    提醒老師：已經集滿那一冊的學生，會因為多了一隻而暫時變回「未完成」。要開新的一冊，另外要準備徽章、卡片畫框、書頁底圖（參考現有五冊在 `collections.ts` 的路徑）。
 5. **圖鑑測試的隻數**：`app/scripts/collection-catalog-smoke.mjs` 最上面標「新增寵物或圖鑑冊別時，改這兩行」的地方，更新各冊隻數（例：夜市美食 10 → 11）。

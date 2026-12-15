@@ -15,6 +15,7 @@ import {
   extractWorkersUrl,
   explainWranglerError,
   checkDatabase,
+  nodeVersionOk,
   setSiteNameInConfig,
   secretsJson,
 } from "./setup-lib.mjs";
@@ -129,15 +130,27 @@ function fakeFetch(status, body, capture = {}) {
   };
 }
 
+// 依網址回應：版本函式一個答案、資料表探測一個答案
+function routedFetch(versionReply, tableReply, calls = []) {
+  return async (url, init) => {
+    calls.push({ url, init });
+    const [status, body] = url.includes("/rpc/") ? versionReply : tableReply;
+    return new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+  };
+}
+
 test("checkDatabase maps responses", async () => {
-  const cap = {};
-  assert.equal(await checkDatabase(URL_OK, PUB, fakeFetch(200, "v1", cap)), "ok");
-  assert.equal(cap.url, `${URL_OK}/rest/v1/rpc/mengban_kit_version`);
-  assert.equal(cap.init.method, "POST");
-  assert.equal(cap.init.headers.apikey, PUB);
-  assert.equal(cap.init.headers.Authorization, undefined, "新版鑰匙不放 Authorization");
-  await checkDatabase(URL_OK, ANON, fakeFetch(200, "v1", cap));
-  assert.equal(cap.init.headers.Authorization, `Bearer ${ANON}`);
+  const calls = [];
+  assert.equal(await checkDatabase(URL_OK, PUB, routedFetch([200, "v1"], [200, []], calls)), "ok");
+  assert.equal(calls[0].url, `${URL_OK}/rest/v1/rpc/mengban_kit_version`);
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(calls[0].init.headers.apikey, PUB);
+  assert.equal(calls[0].init.headers.Authorization, undefined, "新版鑰匙不放 Authorization");
+  assert.equal(calls[1].url, `${URL_OK}/rest/v1/classes?select=id&limit=1`);
+  assert.equal(calls[1].init.headers.apikey, PUB);
+  const anonCalls = [];
+  await checkDatabase(URL_OK, ANON, routedFetch([200, "v1"], [200, []], anonCalls));
+  assert.equal(anonCalls[0].init.headers.Authorization, `Bearer ${ANON}`);
   assert.equal(await checkDatabase(URL_OK, PUB, fakeFetch(404, { code: "PGRST202" })), "not-built");
   assert.equal(await checkDatabase(URL_OK, PUB, fakeFetch(401, { message: "Invalid API key" })), "bad-key");
   assert.equal(await checkDatabase(URL_OK, PUB, fakeFetch(503, "paused")), "unreachable");
@@ -147,6 +160,24 @@ test("checkDatabase maps responses", async () => {
     }),
     "unreachable",
   );
+});
+
+test("checkDatabase reports tables the website cannot open", async () => {
+  const denied = { code: "42501", message: "permission denied for table classes" };
+  assert.equal(await checkDatabase(URL_OK, PUB, routedFetch([200, "v1"], [401, denied])), "no-grants");
+  assert.equal(await checkDatabase(URL_OK, PUB, routedFetch([200, "v1"], [403, denied])), "no-grants");
+  assert.equal(await checkDatabase(URL_OK, PUB, routedFetch([200, "v1"], [503, "paused"])), "unreachable");
+  const versionOnly = [];
+  assert.equal(await checkDatabase(URL_OK, PUB, routedFetch([404, { code: "PGRST202" }], [200, []], versionOnly)), "not-built");
+  assert.equal(versionOnly.length, 1, "還沒建好就不必再探測資料表");
+});
+
+test("nodeVersionOk needs 22.12 or newer", () => {
+  assert.equal(nodeVersionOk("20.19.0"), false);
+  assert.equal(nodeVersionOk("22.11.0"), false);
+  assert.equal(nodeVersionOk("22.12.0"), true);
+  assert.equal(nodeVersionOk("23.0.0"), true);
+  assert.equal(nodeVersionOk("24.18.0"), true);
 });
 
 // ---- 指令層：用子程序真的跑 check-setup.mjs ----
@@ -169,7 +200,7 @@ function runCheck(dir, fakeDb) {
 
 test("check-setup output never contains env values", () => {
   const env = { VITE_SUPABASE_URL: URL_OK, VITE_SUPABASE_ANON_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET };
-  for (const fakeDb of ["not-built", "ok", "bad-key", "unreachable"]) {
+  for (const fakeDb of ["not-built", "ok", "bad-key", "unreachable", "no-grants"]) {
     const { out } = runCheck(tempApp({ env }), fakeDb);
     for (const v of Object.values(env)) assert.ok(!out.includes(v), `${fakeDb} 的輸出含有鑰匙或網址`);
     assert.ok(!out.includes("abcdefghijklmnopqrst"), "專案代號也不能出現");

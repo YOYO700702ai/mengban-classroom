@@ -12,8 +12,17 @@
 -- 出現 VAULT_REQUIRED：到 Database → Extensions，搜尋 vault 並打開，再把整份貼一次、按 Run。
 -- 之後要改資料庫：不要改這份，另外寫新的 SQL 檔放在 database/我的修改/，再貼進 SQL Editor。
 --
--- 設計：老師用 Supabase 帳號登入（資料表有權限保護）；學生用姓名＋座號＋PIN 透過資料庫功能登入。
+-- 設計：老師用 Supabase 帳號登入（資料表有權限保護）；學生用班級代碼＋座號＋PIN 透過資料庫功能登入。
 -- ============================================================
+
+-- ---------- 資料表權限（一定要放在最前面） ----------
+-- 新的 Supabase 專案（2026-05-30 起）不再自動把新資料表開放給網站（Data API）讀寫。
+-- 這一段設回萌伴物語原本的做法：之後建立的資料表，自動開放給 anon、authenticated、service_role。
+-- 每張表都開了 row level security，誰能讀寫由權限規則決定；敏感的表在後面會再各自收回權限。
+alter default privileges for role postgres in schema public
+  grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges for role postgres in schema public
+  grant usage, select on sequences to anon, authenticated, service_role;
 
 -- ---------- 資料表 ----------
 create table if not exists teachers (

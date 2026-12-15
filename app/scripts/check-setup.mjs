@@ -5,7 +5,7 @@ import { existsSync, readFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { parseEnvText, checkEnv, checkDatabase, validateSiteName, readSiteName, redact } from "./setup-lib.mjs";
+import { parseEnvText, checkEnv, checkDatabase, nodeVersionOk, validateSiteName, readSiteName, redact } from "./setup-lib.mjs";
 
 const DB_MESSAGES = {
   ok: ["✅", "資料庫已經建好了。"],
@@ -14,6 +14,10 @@ const DB_MESSAGES = {
     "資料庫還沒建好：到 Supabase 後台左邊的 SQL Editor，開新的查詢，把 database/建置資料庫.sql 整份貼上、按 Run，看到 Success 後再重跑這個檢查。",
   ],
   "bad-key": ["❌", "Supabase 不接受第 2 格的公開鑰匙：請確認是這個專案的鑰匙、而且整串都有複製到。"],
+  "no-grants": [
+    "❌",
+    "資料庫建好了，但網站打不開資料表（新的 Supabase 專案預設不開放）。這通常是貼了舊版的建置檔：請確認 database/建置資料庫.sql 開頭有「資料表權限」那一段；已經貼過舊版的話，請開一個全新的 Supabase 專案，貼最新的建置檔。",
+  ],
   unreachable: [
     "❌",
     "連不到 Supabase：可能是網址打錯、網路沒通，或專案睡著了（免費版一週沒人用會暫停）。請登入 Supabase 後台，打開這個專案，有「Restore（恢復）」就按下去，等幾分鐘再重跑。",
@@ -29,8 +33,13 @@ export async function runChecks(appDir, { fakeDb } = {}) {
     if (!pass) ok = false;
   };
 
-  const major = Number(process.versions.node.split(".")[0]);
-  mark(major >= 20, major >= 20 ? `Node.js ${major} 版，可以用。` : `Node.js 版本太舊（${major} 版），請安裝 20 版以上的 LTS 版本。`);
+  const nodeVer = process.versions.node;
+  mark(
+    nodeVersionOk(nodeVer),
+    nodeVersionOk(nodeVer)
+      ? `Node.js ${nodeVer} 版，可以用。`
+      : `Node.js 版本太舊（${nodeVer} 版），上架工具需要 22.12 以上：請安裝最新的 LTS 版本（照 docs/上架說明.md 第 1 步），裝完重開 Codex。`,
+  );
 
   const git = spawnSync("git --version", { encoding: "utf8", shell: true });
   mark(git.status === 0, git.status === 0 ? "電腦有 git，可以存版本。" : "電腦還沒裝 git：照 docs/上架說明.md 第 1 步安裝，裝完重開 Codex。");
