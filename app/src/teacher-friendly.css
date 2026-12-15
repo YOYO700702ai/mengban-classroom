@@ -1,0 +1,294 @@
+.teacher-friendly {
+  background: #f6f7f0;
+  color: #344b46;
+}
+.teacher-friendly .teacher-sidebar {
+  background: #eaf0e5;
+  border-right: 1px solid #d5e0d0;
+}
+.teacher-friendly .art-panel {
+  background: #fffef9;
+  border: 1px solid #dde4d4;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px #355b3b06;
+}
+.teacher-friendly .teacher-icon {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+.teacher-nav-more summary,
+.teacher-class-actions summary {
+  cursor: pointer;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+}
+.teacher-nav-more {
+  margin-top: 10px;
+  border-top: 1px dashed #bacbb2;
+  padding-top: 5px;
+}
+.teacher-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1480px;
+  margin-inline: auto;
+}
+.teacher-workspace-content {
+  min-width: 0;
+  flex: 1;
+  order: 2;
+}
+.teacher-guide {
+  order: 1;
+  border: 1px solid #d7e3cc;
+  background: #eff4e6;
+  border-radius: 20px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.teacher-guide-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.teacher-guide-portrait {
+  width: 70px;
+  height: 80px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.teacher-guide-name {
+  color: #516a45;
+  font-size: 12px;
+  font-weight: 700;
+}
+.teacher-guide-message {
+  margin: 3px 0;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.teacher-guide-toggle,
+.teacher-guide-quiet {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.teacher-guide-toggle {
+  font-weight: 700;
+  color: #315f49;
+}
+.teacher-guide-quiet {
+  color: #59685b;
+}
+.teacher-guide-comic {
+  border-top: 1px dashed #bacbb2;
+  padding-top: 12px;
+  margin-top: 8px;
+}
+.teacher-guide-comic h2 {
+  font-weight: 800;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.teacher-guide-comic ol {
+  display: grid;
+  gap: 10px;
+}
+.teacher-guide-comic li {
+  display: flex;
+  gap: 10px;
+  border: 1px solid #e2d6bb;
+  border-radius: 14px;
+  background: #fffdf5;
+  padding: 12px;
+}
+.teacher-guide-comic li:nth-child(2) {
+  background: #fff3e8;
+}
+.teacher-guide-comic li:nth-child(3) {
+  background: #edf4ef;
+}
+.teacher-guide-comic strong {
+  font-size: 14px;
+}
+.teacher-guide-comic p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin-top: 3px;
+}
+.teacher-step-number {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #557459;
+  color: white;
+  font-weight: 800;
+  text-align: center;
+  flex-shrink: 0;
+}
+.teacher-guide.is-quiet .teacher-guide-portrait {
+  width: 45px;
+  height: 45px;
+}
+.teacher-help {
+  border-top: 1px dashed #d5ddcd;
+  margin-top: 12px;
+  padding-top: 4px;
+}
+.teacher-help > summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: #526a55;
+  padding: 10px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.teacher-action-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.teacher-action-card {
+  border-radius: 22px;
+  padding: 20px;
+  background: #e9f0e3;
+  border: 1px solid #ccd9c1;
+  min-width: 0;
+  transition: transform 0.15s;
+}
+.teacher-action-card:nth-child(2) {
+  background: #fff0da;
+  border-color: #efdab5;
+}
+.teacher-action-card:nth-child(3) {
+  background: #eaf1f1;
+  border-color: #cfe0de;
+}
+.teacher-action-card:hover {
+  transform: translateY(-2px);
+}
+.teacher-action-card .teacher-icon {
+  width: 35px;
+  height: 35px;
+  margin-bottom: 18px;
+}
+.teacher-action-card h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.teacher-action-card p {
+  font-size: 14px;
+  color: #5d6b59;
+}
+.teacher-action-card span {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.teacher-first-steps {
+  border: 1px dashed #bacab1;
+  border-radius: 18px;
+  padding: 10px 18px;
+  background: #fffdf6;
+}
+.teacher-first-steps > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 700;
+}
+.teacher-friendly :focus-visible {
+  outline: 3px solid #24796a;
+  outline-offset: 3px;
+}
+@media (min-width: 1200px) {
+  .teacher-workspace {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .teacher-workspace-content {
+    order: 1;
+  }
+  .teacher-guide {
+    order: 2;
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 18px;
+    padding: 16px;
+  }
+  .teacher-guide-intro {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .teacher-guide-portrait {
+    width: 120px;
+    height: 135px;
+    align-self: center;
+  }
+}
+@media (max-width: 600px) {
+  .teacher-action-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .teacher-action-card {
+    display: grid;
+    grid-template-columns: 45px 1fr auto;
+    column-gap: 12px;
+    padding: 16px;
+    align-items: center;
+  }
+  .teacher-action-card .teacher-icon {
+    grid-row: 1/3;
+    margin: 0;
+    width: 30px;
+    height: 30px;
+  }
+  .teacher-action-card h2 {
+    font-size: 18px;
+  }
+  .teacher-action-card p {
+    grid-column: 2;
+    font-size: 13px;
+  }
+  .teacher-action-card span {
+    grid-column: 3;
+    grid-row: 1/3;
+    margin: 0;
+    max-width: 65px;
+    text-align: right;
+  }
+  .teacher-guide-portrait {
+    width: 50px;
+    height: 65px;
+  }
+  .teacher-guide {
+    padding: 8px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .teacher-action-card {
+    transition: none;
+  }
+  .teacher-action-card:hover {
+    transform: none;
+  }
+}
+@media print {
+  .teacher-guide,
+  .teacher-sidebar,
+  .teacher-class-actions {
+    display: none;
+  }
+}

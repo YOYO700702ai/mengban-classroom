@@ -1,0 +1,33 @@
+# 依賴 / 建置產物
+node_modules/
+dist/
+app/node_modules/
+app/dist/
+
+# 暫存 / 草稿（圖片生成輸出等，不進倉庫）
+tmp/
+
+# 本機環境設定 / 機密（.env.example 範本要追蹤，故不在此忽略）
+.env
+.env.local
+.env.*.local
+*.local
+.claude/
+
+# 系統檔
+.DS_Store
+Thumbs.db
+
+# Vite 暫存
+vite.config.ts.timestamp-*
+
+# TS 建置快取
+*.tsbuildinfo
+
+# Vite 快取
+app/.vite/
+app/.qa/
+.vite/
+.env*
+!.env.example
+!app/.env.example

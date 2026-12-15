@@ -1,0 +1,42 @@
+{
+  "name": "pet-academy",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && tsc -p tsconfig.api.json && vite build",
+    "test:line": "node scripts/line-api-smoke.mjs && node scripts/line-connection-status-smoke.mjs && node scripts/line-rich-menu-smoke.mjs && node scripts/line-control-ui-smoke.mjs && node scripts/line-features-smoke.mjs && node scripts/line-messaging-ui-smoke.mjs",
+    "test:collection": "node scripts/collection-catalog-smoke.mjs",
+    "test:closures": "node scripts/shop-adventure-smoke.mjs",
+    "test:economy": "node scripts/economy-rules-smoke.mjs",
+    "test:workflow": "node scripts/workflow-store-test.mjs",
+    "test:teacher-guide": "node scripts/teacher-guide-smoke.mjs",
+    "preview": "vite preview",
+    "preview:cloudflare": "wrangler dev --local",
+    "check:cloudflare": "wrangler deploy --dry-run",
+    "test:cloudflare": "node scripts/cloudflare-router-smoke.mjs",
+    "check-setup": "node scripts/check-setup.mjs",
+    "set-site-name": "node scripts/set-site-name.mjs",
+    "deploy-site": "node scripts/deploy-site.mjs",
+    "test:setup": "node --test scripts/setup-lib.test.mjs scripts/make-thumb.test.mjs",
+    "make-thumb": "node scripts/make-thumb.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.108.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.5.4",
+    "vite": "^7.3.6",
+    "wrangler": "4.135.0"
+  }
+}
