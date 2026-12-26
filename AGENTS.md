@@ -125,4 +125,4 @@
 
 - 網站名稱不要用 `classroom-pet-quest`；不要把網站連到別人的網址或別人的 Supabase 專案。
 - 不要把 `app/.env.local` 加進版本紀錄（`.gitignore` 已經擋住，不要改那幾行）。
-- 不要刪掉 `docs/`、`database/` 裡的檔案。
+- 不要刪掉 `docs/`、`database/` 裡的檔案，也不要刪掉或改寫 `LICENSE`（作者的授權條款）。
